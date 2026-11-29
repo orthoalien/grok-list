@@ -39,7 +39,9 @@ h1 span{color:var(--sea)}
 .btn.primary{background:var(--sea);border-color:var(--sea);color:#fff}
 .btn.small{padding:4px 8px;font-size:12.5px}
 input,textarea,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
-#search{flex:1;min-width:160px}
+#search{flex:1;min-width:0;width:100%}
+.bar input{flex-basis:100%}
+@media (min-width:760px){.bar input{flex-basis:auto}}
 textarea{width:100%;min-height:64px;resize:vertical}
 .board{display:grid;grid-template-columns:1fr;gap:14px}
 @media (min-width:760px){.board{grid-template-columns:repeat(3,1fr)}.board.arch{grid-template-columns:repeat(4,1fr)}}
@@ -49,7 +51,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .dot{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none}
 .list{display:flex;flex-direction:column;gap:9px;min-height:60px}
 .item{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:11px;padding:10px 11px;box-shadow:var(--shadow);touch-action:manipulation}
-.item .t{white-space:pre-wrap;word-break:break-word;font-size:15px;max-height:9.5em;overflow:hidden}
+.item .t{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;font-size:15px;max-height:9.5em;overflow:hidden}
 .item.open .t{max-height:none}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px;font-size:12.5px;color:var(--ink2)}
 .meta a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -59,6 +61,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .edit{display:none;margin-top:8px;gap:6px;flex-direction:column}
 .item.editing .edit{display:flex}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row.top{flex-wrap:nowrap}
 .handle{cursor:grab;color:var(--ink2);font-weight:800;user-select:none;padding:0 4px}
 .sortable-ghost{opacity:.35}
 .sortable-chosen{box-shadow:0 8px 24px rgba(13,27,42,.18)}
@@ -144,7 +147,7 @@ function render(){
 function card(i,c){
   const el=document.createElement("article");el.className="item";el.dataset.id=i.id;el.style.setProperty("--c",`var(${c})`);
   const src=i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title||host(i.url))}</a>`:(i.title?`<span>${esc(i.title)}</span>`:"");
-  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="t">${esc(i.text)}</div><span class="handle" title="Drag">⋮⋮</span></div>
+  el.innerHTML=`<div class="row top" style="justify-content:space-between;align-items:flex-start"><div class="t">${esc(i.text)}</div><span class="handle" title="Drag">⋮⋮</span></div>
   ${i.note?`<div class="note">${esc(i.note)}</div>`:""}
   <div class="meta">${i.tags.map(t=>`<span class="pill${t.toUpperCase()==="TEST"?" test":""}">#${esc(t)}</span>`).join("")}<span>${when(i.created_at)}</span>${i.device?`<span>· ${esc(i.device)}</span>`:""}${src?`<span>· ${src}</span>`:""}</div>
   <div class="row" style="margin-top:7px"><select class="mv">${COLS.map(([n])=>`<option${n===i.status?" selected":""}>${n}</option>`).join("")}</select><button class="btn small ed">Edit</button><button class="btn small more">More</button></div>
