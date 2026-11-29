@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grok List">
+<meta name="theme-color" content="#0D1B2A">
+<title>Grok List</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<style>
+:root{
+  --bg:#F5F7F9; --panel:#FFFFFF; --ink:#0D1B2A; --ink2:#415A77; --line:#D9E0E8;
+  --sea:#0A9396; --steel:#778DA9; --sun:#EE9B00; --rust:#BB3E03; --you:#0077B6; --chip:#E6F4F4;
+  --inbox:#0077B6; --doing:#EE9B00; --done:#43AA8B; --arch:#778DA9;
+  --shadow:0 1px 2px rgba(13,27,42,.06),0 4px 14px rgba(13,27,42,.05);
+  --f:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0D1B2A; --panel:#15233A; --ink:#E0E1DD; --ink2:#9FB2C8; --line:#2A3B55;
+  --sea:#2EC4B6; --sun:#FFB703; --you:#48CAE4; --chip:#123236;
+  --inbox:#48CAE4; --doing:#FFB703; --done:#90BE6D; --arch:#778DA9; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.45;padding:14px 12px calc(80px + env(safe-area-inset-bottom))}
+.wrap{max-width:1100px;margin:0 auto}
+a{color:var(--you)}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);font-weight:700}
+h1{font-size:clamp(26px,5vw,34px);font-weight:800;margin:0;line-height:1.1}
+h1 span{color:var(--sea)}
+.sub{color:var(--ink2);margin:2px 0 0;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:9px;font-weight:600;font-size:14px}
+.btn.primary{background:var(--sea);border-color:var(--sea);color:#fff}
+.btn.small{padding:4px 8px;font-size:12.5px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+#search{flex:1;min-width:160px}
+textarea{width:100%;min-height:64px;resize:vertical}
+.board{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:760px){.board{grid-template-columns:repeat(3,1fr)}.board.arch{grid-template-columns:repeat(4,1fr)}}
+.col{background:color-mix(in srgb,var(--panel) 55%,transparent);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:120px;border-top:5px solid var(--c)}
+.col h2{font-size:15px;margin:2px 4px 10px;display:flex;align-items:center;gap:8px}
+.col h2 .n{margin-left:auto;font-size:12px;color:var(--ink2);font-weight:700}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none}
+.list{display:flex;flex-direction:column;gap:9px;min-height:60px}
+.item{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:11px;padding:10px 11px;box-shadow:var(--shadow);touch-action:manipulation}
+.item .t{white-space:pre-wrap;word-break:break-word;font-size:15px;max-height:9.5em;overflow:hidden}
+.item.open .t{max-height:none}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px;font-size:12.5px;color:var(--ink2)}
+.meta a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--sea)}
+.pill.test{background:color-mix(in srgb,var(--rust) 14%,transparent);color:var(--rust)}
+.note{margin-top:6px;font-size:13.5px;color:var(--ink2);border-left:2px solid var(--line);padding-left:8px;white-space:pre-wrap}
+.edit{display:none;margin-top:8px;gap:6px;flex-direction:column}
+.item.editing .edit{display:flex}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.handle{cursor:grab;color:var(--ink2);font-weight:800;user-select:none;padding:0 4px}
+.sortable-ghost{opacity:.35}
+.sortable-chosen{box-shadow:0 8px 24px rgba(13,27,42,.18)}
+.empty{color:var(--ink2);font-size:13px;text-align:center;padding:14px 4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:9px;opacity:0;transition:.2s;font-size:14px;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+#gate{max-width:460px;margin:40px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+#gate input{width:100%;margin:10px 0}
+footer{margin-top:26px;text-align:center;font-size:13px;color:var(--ink2)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Greenie's clips for her bots</div>
+    <h1>Grok <span>List</span></h1>
+    <p class="sub">Highlight text, press <b>⌃⌥G</b> (or right-click in Chrome) and it lands in Inbox. Drag cards to move them. Changes save automatically.</p>
+  </div>
+</header>
+
+<div id="gate" class="hidden">
+  <h2 style="margin:0 0 4px">Unlock Grok List</h2>
+  <p class="sub">Open this page from the Grok List Chrome button once, or paste your Grok List key. It stays only in this browser.</p>
+  <input id="keyin" type="password" autocomplete="off" placeholder="Grok List key">
+  <button class="btn primary" id="keysave">Unlock</button>
+</div>
+
+<div id="app" class="hidden">
+  <div class="bar">
+    <input id="search" type="search" placeholder="Search clips or #tag">
+    <button class="btn" id="addbtn">+ Add</button>
+    <button class="btn" id="archbtn">Show archived</button>
+    <button class="btn" id="refresh">↻</button>
+  </div>
+  <div id="addbox" class="item hidden" style="--c:var(--sea);margin-bottom:14px">
+    <textarea id="addtext" placeholder="Type or paste a clip"></textarea>
+    <div class="row" style="margin-top:6px"><input id="addtags" placeholder="tags, comma separated" style="flex:1"><button class="btn primary" id="addsave">Save to Inbox</button></div>
+  </div>
+  <div class="board" id="board"></div>
+  <p class="sub" id="status" style="margin-top:10px"></p>
+</div>
+
+<footer><a href="https://drgreenie.com">drgreenie.com</a> · Grok List</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "https://grok-list.jgreenberg21.workers.dev";
+const COLS = [["Inbox","--inbox"],["Doing","--doing"],["Done","--done"],["Archived","--arch"]];
+let KEY = localStorage.getItem("grokListKey") || "";
+let items = [], showArch = false, busy = 0;
+const $ = (s) => document.querySelector(s);
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200)}
+(function readHash(){const m=location.hash.match(/k=([^&]+)/);if(m){KEY=decodeURIComponent(m[1]);localStorage.setItem("grokListKey",KEY);history.replaceState(null,"",location.pathname+location.search)}})();
+async function api(path, opts={}){
+  const r = await fetch(API+path,{...opts,headers:{"Content-Type":"application/json","X-Key":KEY,...(opts.headers||{})}});
+  if(r.status===401){localStorage.removeItem("grokListKey");KEY="";gate();throw new Error("Key not accepted")}
+  if(!r.ok) throw new Error("Error "+r.status);
+  return r.json();
+}
+function gate(){$("#gate").classList.remove("hidden");$("#app").classList.add("hidden")}
+$("#keysave").onclick=()=>{KEY=$("#keyin").value.trim();if(!KEY)return;localStorage.setItem("grokListKey",KEY);start()};
+const esc=(s)=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const when=(iso)=>{const d=new Date(iso);return d.toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};
+function host(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch{return ""}}
+function render(){
+  const q=$("#search").value.trim().toLowerCase();
+  const board=$("#board");board.className="board"+(showArch?" arch":"");board.innerHTML="";
+  for(const [name,c] of COLS){
+    if(name==="Archived"&&!showArch) continue;
+    const list=items.filter(i=>i.status===name).filter(i=>!q||(q.startsWith("#")?i.tags.some(t=>t.toLowerCase()===q.slice(1)):(i.text+" "+i.title+" "+i.note+" "+i.tags.join(" ")).toLowerCase().includes(q))).sort((a,b)=>a.pos-b.pos);
+    const col=document.createElement("section");col.className="col";col.style.setProperty("--c",`var(${c})`);
+    col.innerHTML=`<h2><span class="dot"></span>${name}<span class="n">${list.length}</span></h2><div class="list" data-status="${name}"></div>`;
+    const L=col.querySelector(".list");
+    if(!list.length) L.innerHTML=`<div class="empty">Drop clips here</div>`;
+    for(const i of list) L.appendChild(card(i,c));
+    board.appendChild(col);
+    new Sortable(L,{group:"g",animation:150,handle:".handle",delayOnTouchOnly:true,delay:120,filter:".empty",onEnd:onDrop});
+  }
+}
+function card(i,c){
+  const el=document.createElement("article");el.className="item";el.dataset.id=i.id;el.style.setProperty("--c",`var(${c})`);
+  const src=i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title||host(i.url))}</a>`:(i.title?`<span>${esc(i.title)}</span>`:"");
+  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="t">${esc(i.text)}</div><span class="handle" title="Drag">⋮⋮</span></div>
+  ${i.note?`<div class="note">${esc(i.note)}</div>`:""}
+  <div class="meta">${i.tags.map(t=>`<span class="pill${t.toUpperCase()==="TEST"?" test":""}">#${esc(t)}</span>`).join("")}<span>${when(i.created_at)}</span>${i.device?`<span>· ${esc(i.device)}</span>`:""}${src?`<span>· ${src}</span>`:""}</div>
+  <div class="row" style="margin-top:7px"><select class="mv">${COLS.map(([n])=>`<option${n===i.status?" selected":""}>${n}</option>`).join("")}</select><button class="btn small ed">Edit</button><button class="btn small more">More</button></div>
+  <div class="edit"><input class="tg" value="${esc(i.tags.join(", "))}" placeholder="tags, comma separated"><textarea class="nt" placeholder="Note for your bots">${esc(i.note)}</textarea><div class="row"><button class="btn small primary sv">Save</button><button class="btn small cx">Cancel</button></div></div>`;
+  el.querySelector(".mv").onchange=(e)=>patch(i.id,{status:e.target.value,pos:-Date.now()});
+  el.querySelector(".ed").onclick=()=>el.classList.toggle("editing");
+  el.querySelector(".cx").onclick=()=>el.classList.remove("editing");
+  el.querySelector(".more").onclick=(e)=>{el.classList.toggle("open");e.target.textContent=el.classList.contains("open")?"Less":"More"};
+  el.querySelector(".sv").onclick=()=>patch(i.id,{tags:el.querySelector(".tg").value,note:el.querySelector(".nt").value});
+  return el;
+}
+function onDrop(ev){
+  const id=ev.item.dataset.id, status=ev.to.dataset.status;
+  const ids=[...ev.to.querySelectorAll(".item")].map(e=>e.dataset.id);
+  const idx=ids.indexOf(id);
+  const get=(k)=>items.find(x=>x.id===ids[k]);
+  const prev=idx>0?get(idx-1).pos:null, next=idx<ids.length-1?get(idx+1).pos:null;
+  let pos = prev==null&&next==null?-Date.now():prev==null?next-1000:next==null?prev+1000:(prev+next)/2;
+  patch(id,{status,pos});
+}
+async function patch(id,body){
+  const it=items.find(x=>x.id===id);
+  try{busy++;const r=await api("/api/items/"+id,{method:"PATCH",body:JSON.stringify({...body,by:"Greenie (site)"})});Object.assign(it,r.item);toast("Saved");}
+  catch(e){toast("Not saved: "+e.message)}
+  finally{busy--;render()}
+}
+async function load(){
+  try{const r=await api("/api/items"+(showArch?"?include_archived=1":""));items=r.items;render();$("#status").textContent="Synced "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+" · "+items.length+" clips";}
+  catch(e){$("#status").textContent="Couldn't sync: "+e.message}
+}
+$("#search").oninput=render;
+$("#refresh").onclick=load;
+$("#archbtn").onclick=()=>{showArch=!showArch;$("#archbtn").textContent=showArch?"Hide archived":"Show archived";load()};
+$("#addbtn").onclick=()=>{$("#addbox").classList.toggle("hidden");$("#addtext").focus()};
+$("#addsave").onclick=async()=>{const text=$("#addtext").value.trim();if(!text)return;try{await api("/api/items",{method:"POST",body:JSON.stringify({text,tags:$("#addtags").value,device:"Grok List site",title:"Typed on site"})});$("#addtext").value="";$("#addtags").value="";$("#addbox").classList.add("hidden");toast("Saved to Inbox");load()}catch(e){toast("Not saved: "+e.message)}};
+function start(){if(!KEY)return gate();$("#gate").classList.add("hidden");$("#app").classList.remove("hidden");load()}
+setInterval(()=>{if(KEY&&!busy&&!document.hidden&&!document.querySelector(".editing"))load()},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&KEY)load()});
+start();
+</script>
+</body>
+</html>
